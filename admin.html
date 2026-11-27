@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Studio — LENS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23efede7'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%230d0d0c' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+<body class="studio">
+
+  <!-- ============ Sign in ============ -->
+  <section class="login" id="loginView" hidden>
+    <div class="login-bg" id="loginBg"></div>
+    <form class="login-card" id="loginForm" novalidate>
+      <a class="brand" href="index.html"><span class="brand-name js-brand">LENS</span><span class="brand-tag">Studio</span></a>
+      <h1>Sign in to manage your photos</h1>
+      <div class="setup-note" id="setupNote" hidden>
+        <strong>Not connected yet.</strong> Add your Supabase and Cloudinary details to
+        <code>assets/js/config.js</code> (see README). Until then you can try the studio with sample photos — nothing is saved.
+      </div>
+      <label class="field"><span>Email</span><input type="email" id="email" autocomplete="username" required /></label>
+      <label class="field"><span>Password</span><input type="password" id="password" autocomplete="current-password" required /></label>
+      <p class="form-err" id="loginErr" role="alert"></p>
+      <button class="btn btn-light wide" type="submit" id="loginBtn">Sign in</button>
+      <button class="btn btn-ghost wide" type="button" id="demoBtn" hidden>Try the studio with sample photos</button>
+      <a class="back" href="index.html">← Back to website</a>
+    </form>
+  </section>
+
+  <!-- ============ Studio ============ -->
+  <div class="app" id="appView" hidden>
+    <header class="bar">
+      <a class="brand" href="index.html"><span class="brand-name js-brand">LENS</span><span class="brand-tag">Studio</span></a>
+      <div class="bar-right">
+        <span class="who" id="who"></span>
+        <a class="btn btn-ghost sm" href="index.html" target="_blank" rel="noopener">View website ↗</a>
+        <button class="btn btn-ghost sm" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <div class="demo-banner" id="demoBanner" hidden>Sample mode — changes aren't saved. Connect Supabase and Cloudinary to go live.</div>
+
+      <!-- Upload -->
+      <section class="panel upload" aria-labelledby="upH">
+        <div class="panel-head">
+          <h2 id="upH">Add photos</h2>
+          <p class="hint">JPEG, PNG or WebP. Large files are resized automatically to keep them sharp and fast.</p>
+        </div>
+        <div class="upload-grid">
+          <label class="drop" id="drop" tabindex="0">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple />
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="4"/><circle cx="17" cy="20" r="4"/><path d="M5 34l11-10 9 8 6-5 12 10"/></svg>
+            <strong>Drop photos here</strong>
+            <span>or <u>choose from your computer</u> or phone</span>
+          </label>
+          <div class="batch">
+            <p class="batch-title">These details apply to every photo in this upload. You can change each one later.</p>
+            <label class="field"><span>Category</span>
+              <input id="bCat" list="catList" placeholder="e.g. Landscape" autocomplete="off" />
+              <datalist id="catList"></datalist>
+            </label>
+            <label class="field"><span>Title <em>(optional — uses the file name if blank)</em></span><input id="bTitle" autocomplete="off" /></label>
+            <label class="field"><span>Description <em>(optional)</em></span><textarea id="bDesc" rows="2"></textarea></label>
+            <label class="check"><input type="checkbox" id="bPublish" checked /> <span>Show on the website straight away</span></label>
+          </div>
+        </div>
+
+        <div class="queue" id="queueWrap" hidden>
+          <div class="queue-head">
+            <strong id="queueTitle">Ready to upload</strong>
+            <div class="queue-actions">
+              <button class="btn btn-ghost sm" id="clearQueue" type="button">Clear</button>
+              <button class="btn btn-light sm" id="startUpload" type="button">Upload</button>
+            </div>
+          </div>
+          <div class="total"><div class="total-fill" id="totalFill"></div></div>
+          <ul class="queue-list" id="queue"></ul>
+        </div>
+      </section>
+
+      <!-- Library -->
+      <section class="panel" aria-labelledby="libH">
+        <div class="panel-head lib-head">
+          <div>
+            <h2 id="libH">Your photos <span class="count" id="libCount"></span></h2>
+            <p class="hint">Drag photos to change their order on the website. <span class="star-inline">★</span> = shown in the big header slideshow.</p>
+          </div>
+          <div class="lib-tools">
+            <input class="search" id="search" type="search" placeholder="Search titles" aria-label="Search titles" />
+            <select id="catFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+          </div>
+        </div>
+        <ul class="lib" id="lib"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ Edit drawer ============ -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Edit photo" hidden>
+    <div class="drawer-head">
+      <h2>Edit photo</h2>
+      <button class="icon-btn" id="drawerClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer-body">
+      <img class="drawer-img" id="dImg" alt="" />
+      <label class="field"><span>Title</span><input id="dTitle" autocomplete="off" /></label>
+      <label class="field"><span>Category</span><input id="dCat" list="catList" autocomplete="off" /></label>
+      <label class="field"><span>Description</span><textarea id="dDesc" rows="3"></textarea></label>
+      <label class="switch"><input type="checkbox" id="dFeat" /><span class="track"></span><span>Show in header slideshow</span></label>
+      <label class="switch"><input type="checkbox" id="dPub" /><span class="track"></span><span>Visible on website</span></label>
+      <p class="exif" id="dExif"></p>
+      <button class="btn btn-ghost sm" id="dTop" type="button">Move to the start of the gallery</button>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn danger sm" id="dDelete" type="button">Delete</button>
+      <div class="grow"></div>
+      <button class="btn btn-ghost sm" id="dCancel" type="button">Cancel</button>
+      <button class="btn btn-light sm" id="dSave" type="button">Save changes</button>
+    </div>
+  </aside>
+
+  <script src="assets/js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exifr@7/dist/lite.umd.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
