@@ -4,121 +4,212 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LENS — Photography</title>
-  <meta name="description" content="Photography portfolio" />
-  <meta name="theme-color" content="#0d0d0c" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23efede7'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%230d0d0c' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <meta name="description" content="Landscape, portrait and wedding photography." />
+  <meta name="theme-color" content="#0a0a09" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LENS — Photography" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f2efe8'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%230a0a09' stroke-width='2.5'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/site.css" />
 </head>
 <body>
   <a class="skip" href="#work">Skip to photos</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span>View</span></div>
 
-  <!-- ============ Header ============ -->
+  <!-- ================= Header ================= -->
   <header class="nav" id="nav">
-    <a class="brand" href="#top" aria-label="Home">
+    <a class="brand" href="#top" aria-label="Back to top">
+      <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name" data-cfg="brand.name">LENS</span>
-      <span class="brand-tag" data-cfg="brand.tagline">Photography</span>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       <a href="#work">Work</a>
+      <a href="#services">Services</a>
       <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="nav-cta-mobile">Contact</a>
     </nav>
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-      <span></span><span></span>
-    </button>
+    <a class="btn btn-pill nav-cta" href="#contact">Enquire <span class="arrow">→</span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
-  <!-- ============ Hero ============ -->
+  <!-- ================= Hero ================= -->
   <section class="hero" id="top" aria-label="Featured photographs">
     <div class="hero-slides" id="heroSlides"></div>
     <div class="hero-shade"></div>
     <div class="hero-inner">
-      <p class="hero-loc"><span class="dot"></span><span data-cfg="brand.location"></span></p>
+      <p class="eyebrow hero-eyebrow"><span class="live"></span><span id="heroAvail"></span></p>
       <h1 class="hero-title" id="heroTitle"></h1>
-      <p class="hero-text" data-cfg="brand.heroText"></p>
-      <div class="hero-cta">
-        <a class="btn btn-light" href="#work">View the work</a>
-        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+      <div class="hero-row">
+        <p class="hero-text" data-cfg="brand.heroText"></p>
+        <div class="hero-cta">
+          <a class="btn btn-light" href="#work">View portfolio</a>
+          <a class="btn btn-glass" href="#contact">Book a session</a>
+        </div>
       </div>
     </div>
     <div class="hero-foot">
       <div class="hero-caption" id="heroCaption" aria-live="polite"></div>
-      <div class="hero-dots" id="heroDots" role="tablist" aria-label="Choose featured photo"></div>
+      <div class="hero-progress" id="heroDots" role="tablist" aria-label="Featured photos"></div>
+      <a class="scroll-cue" href="#intro" aria-label="Scroll down"><span></span></a>
     </div>
   </section>
 
-  <!-- ============ Work ============ -->
-  <main id="work" class="work">
-    <div class="work-head">
+  <!-- ================= Marquee ================= -->
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <!-- ================= Intro ================= -->
+  <section class="intro" id="intro">
+    <p class="eyebrow" data-reveal>Hello</p>
+    <p class="statement" id="statement" data-reveal></p>
+    <dl class="stats" id="stats"></dl>
+  </section>
+
+  <!-- ================= Collections ================= -->
+  <section class="collections" id="collections" aria-labelledby="colH">
+    <div class="sec-head">
       <div>
-        <h2 class="section-title">Selected work</h2>
-        <p class="work-count" id="workCount">&nbsp;</p>
+        <p class="eyebrow" data-reveal>Collections</p>
+        <h2 class="h2" id="colH" data-reveal>Browse by <em>subject</em></h2>
+      </div>
+      <div class="rail-btns">
+        <button class="round" id="colPrev" aria-label="Scroll collections left">←</button>
+        <button class="round" id="colNext" aria-label="Scroll collections right">→</button>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <!-- ================= Work ================= -->
+  <main id="work" class="work">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow" data-reveal>Portfolio</p>
+        <h2 class="h2" data-reveal>Selected <em>work</em></h2>
+        <p class="sub" id="workCount">&nbsp;</p>
       </div>
       <div class="filters" id="filters" role="tablist" aria-label="Filter by category"></div>
     </div>
     <div class="grid" id="grid" aria-live="polite">
-      <!-- skeleton while loading -->
-      <div class="tile sk" style="--ar:1.5"></div><div class="tile sk" style="--ar:.75"></div><div class="tile sk" style="--ar:1.5"></div>
-      <div class="tile sk" style="--ar:1"></div><div class="tile sk" style="--ar:2"></div><div class="tile sk" style="--ar:.75"></div>
+      <div class="tile sk" style="--ar:1.5"></div><div class="tile sk" style="--ar:.8"></div><div class="tile sk" style="--ar:1.5"></div>
+      <div class="tile sk" style="--ar:1"></div><div class="tile sk" style="--ar:1.8"></div><div class="tile sk" style="--ar:.8"></div>
     </div>
-    <p class="demo-note" id="demoNote" hidden>Showing sample illustrations — the photographer's own photos appear here once the site is connected.</p>
+    <div class="more-wrap"><button class="btn btn-outline" id="moreBtn" hidden>Show more photos</button></div>
+    <p class="demo-note" id="demoNote" hidden>Sample photos from Unsplash, shown until the photographer's own work is uploaded.</p>
   </main>
 
-  <!-- ============ About ============ -->
+  <!-- ================= Services ================= -->
+  <section class="services" id="services" aria-labelledby="svcH">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow" data-reveal>Services</p>
+        <h2 class="h2" id="svcH" data-reveal>What I can <em>make for you</em></h2>
+      </div>
+      <a class="link-arrow" href="#contact" data-reveal>Ask about availability →</a>
+    </div>
+    <div class="svc-list" id="svcList"></div>
+  </section>
+
+  <!-- ================= Process ================= -->
+  <section class="process" aria-labelledby="procH">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow" data-reveal>How it works</p>
+        <h2 class="h2" id="procH" data-reveal>Simple from <em>first hello</em> to final gallery</h2>
+      </div>
+    </div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <!-- ================= About ================= -->
   <section id="about" class="about">
-    <figure class="about-photo" id="aboutPhoto"></figure>
+    <figure class="about-photo" id="aboutPhoto" data-reveal></figure>
     <div class="about-body">
-      <p class="kicker">About</p>
-      <h2 class="section-title big" data-cfg="about.heading"></h2>
-      <div class="about-text" id="aboutText"></div>
-      <ul class="services" id="services"></ul>
-      <dl class="stats">
-        <div><dt>Photographs</dt><dd id="statPhotos">—</dd></div>
-        <div><dt>Collections</dt><dd id="statCats">—</dd></div>
+      <p class="eyebrow" data-reveal>About</p>
+      <h2 class="h2" id="aboutH" data-reveal></h2>
+      <div class="about-text" id="aboutText" data-reveal></div>
+      <p class="signature" id="signature" data-reveal></p>
+      <dl class="facts" data-reveal>
         <div><dt>Based in</dt><dd data-cfg="brand.location"></dd></div>
+        <div><dt>Photographs online</dt><dd id="statPhotos">—</dd></div>
+        <div><dt>Collections</dt><dd id="statCats">—</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- ============ Contact ============ -->
-  <section id="contact" class="contact">
-    <p class="kicker">Contact</p>
-    <h2 class="contact-title" data-cfg="contact.heading"></h2>
-    <a class="contact-mail" id="contactMail" href="#"></a>
-    <div class="contact-row">
-      <button class="btn btn-ghost" id="copyMail" type="button">Copy email</button>
-      <a class="btn btn-ghost" id="phoneLink" hidden></a>
-      <a class="btn btn-ghost" id="igLink" target="_blank" rel="noopener" hidden></a>
-    </div>
+  <!-- ================= Testimonials (hidden when empty) ================= -->
+  <section class="quotes" id="quotes" hidden aria-labelledby="qH">
+    <p class="eyebrow" data-reveal>Kind words</p>
+    <h2 class="sr-only" id="qH">Client testimonials</h2>
+    <div class="quote-track" id="quoteTrack"></div>
+    <div class="quote-dots" id="quoteDots"></div>
   </section>
 
+  <!-- ================= FAQ ================= -->
+  <section class="faq" id="faq" aria-labelledby="faqH">
+    <div class="faq-side">
+      <p class="eyebrow" data-reveal>Questions</p>
+      <h2 class="h2" id="faqH" data-reveal>Good to <em>know</em></h2>
+      <p class="sub" data-reveal>Can't see your question? <a href="#contact">Just ask.</a></p>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+  </section>
+
+  <!-- ================= Contact ================= -->
+  <section id="contact" class="contact">
+    <div class="contact-info">
+      <p class="eyebrow" data-reveal>Contact</p>
+      <h2 class="contact-title" id="contactH" data-reveal></h2>
+      <ul class="contact-lines" id="contactLines" data-reveal></ul>
+    </div>
+    <form class="form" id="form" novalidate data-reveal>
+      <div class="form-row">
+        <label class="fld"><span>Your name</span><input name="name" autocomplete="name" required /></label>
+        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+      </div>
+      <div class="form-row">
+        <label class="fld"><span>I'm interested in</span><select name="type" id="shootType"></select></label>
+        <label class="fld"><span>Date <em>(if known)</em></span><input name="date" type="date" /></label>
+      </div>
+      <label class="fld"><span>Tell me a little about it</span><textarea name="message" rows="5" required></textarea></label>
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="form-foot">
+        <p class="form-msg" id="formMsg" role="status"></p>
+        <button class="btn btn-light" type="submit" id="sendBtn">Send enquiry <span class="arrow">→</span></button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= Footer ================= -->
   <footer class="foot">
-    <span>© <span id="year"></span> <span data-cfg="brand.name"></span> <span data-cfg="brand.tagline"></span></span>
-    <a href="admin.html" class="foot-admin">Studio login</a>
+    <div class="foot-top">
+      <p class="foot-cta">Have a date in mind? <a href="#contact">Check availability →</a></p>
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="foot-mark" aria-hidden="true" data-cfg="brand.name"></div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> <span data-cfg="brand.name"></span> <span data-cfg="brand.tagline"></span>. All images are protected by copyright.</span>
+      <span class="foot-links"><span id="footSocial"></span><a href="admin.html">Studio login</a><a href="#top">Back to top ↑</a></span>
+    </div>
   </footer>
 
-  <!-- ============ Lightbox ============ -->
+  <!-- ================= Lightbox ================= -->
   <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
     <div class="lb-top">
       <span class="lb-count" id="lbCount"></span>
-      <button class="icon-btn" id="lbClose" aria-label="Close (Esc)">
-        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+      <button class="icon-btn" id="lbClose" aria-label="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div class="lb-stage" id="lbStage">
-      <img id="lbImg" alt="" />
-      <div class="lb-spin" id="lbSpin"></div>
-    </div>
+    <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" /><div class="lb-spin" id="lbSpin"></div></div>
     <button class="lb-arrow prev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="lb-arrow next" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="lb-info">
-      <div>
-        <h3 class="lb-title" id="lbTitle"></h3>
-        <p class="lb-desc" id="lbDesc"></p>
-      </div>
+      <div><h3 class="lb-title" id="lbTitle"></h3><p class="lb-desc" id="lbDesc"></p></div>
       <ul class="lb-exif" id="lbExif"></ul>
     </div>
   </div>

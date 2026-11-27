@@ -18,12 +18,16 @@
   }
 
   function src(p, w) {
-    if (p.demo) return p.src;
+    if (p.demo) {
+      if (!p.remote) return p.src;
+      const h = Math.round((w * p.height) / p.width);
+      return `${p.remote}?auto=format&fit=crop&w=${w}&h=${h}&q=78`;
+    }
     return cld(p.public_id, `f_auto,q_auto,c_limit,w_${w}`);
   }
 
   function srcset(p) {
-    if (p.demo) return "";
+    if (p.demo && !p.remote) return "";
     const max = p.width || 2600;
     const list = WIDTHS.filter((w) => w <= max * 1.05);
     if (!list.length) list.push(WIDTHS[0]);
@@ -33,6 +37,16 @@
   function placeholder(p) {
     if (p.demo) return "";
     return cld(p.public_id, "f_auto,q_1,w_40,e_blur:400");
+  }
+
+  /* <img> attributes incl. a local fallback for demo photos */
+  function fallbackAttr(p) {
+    return p.demo && p.remote ? ` data-fallback="${esc(p.src)}"` : "";
+  }
+
+  /* "*word*" → italic serif accent; everything else escaped */
+  function rich(text) {
+    return esc(text).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
   }
 
   const ratio = (p) => (p.width && p.height ? p.width / p.height : 1.5);
@@ -55,23 +69,32 @@
   }
 
   /* ---------- Demo content (used until the site is connected) ---------- */
+  // Free-to-use photos from Unsplash (unsplash.com/license), shown only until the site is connected.
+  // If one can't load, a local illustration from /demo is shown instead.
+  const U = "https://images.unsplash.com/photo-";
+  const LOCAL = ["alpine-dawn", "still-lake", "misty-pines", "ember-coast", "winter-range", "fjord-night", "dune-lines", "desert-dusk", "skyline", "night-city", "blue-hour-woods", "noon-sand"];
   const DEMO = [
-    ["alpine-dawn", 1800, 1200, "Alpine dawn", "Landscape", "First light on the range after a cold night at the hut.", true],
-    ["still-lake", 2000, 1000, "Still lake", "Landscape", "Not a breath of wind for twenty minutes.", true],
-    ["dune-lines", 1200, 1600, "Dune lines", "Travel", "", false],
-    ["misty-pines", 1800, 1200, "Misty pines", "Landscape", "Fog lifting through the plantation.", false],
-    ["night-city", 1200, 1600, "Night city", "Street", "", false],
-    ["ember-coast", 1400, 1400, "Ember coast", "Travel", "Sunset from the headland.", true],
-    ["desert-dusk", 1800, 1200, "Desert dusk", "Travel", "", false],
-    ["blue-hour-woods", 1200, 1600, "Blue hour woods", "Landscape", "", false],
-    ["winter-range", 2000, 1000, "Winter range", "Landscape", "", false],
-    ["skyline", 1800, 1200, "Skyline", "Architecture", "", false],
-    ["fjord-night", 1200, 1600, "Fjord night", "Travel", "", false],
-    ["noon-sand", 1400, 1400, "Noon sand", "Travel", "", false],
+    ["1506905925346-21bda4d32df4", 2400, 1600, "Above the clouds", "Landscape", "Sunrise from the summit after a cold, clear night.", true],
+    ["1438761681033-6461ffad8d80", 1600, 2000, "Portrait study I", "Portrait", "Natural light, late afternoon.", false],
+    ["1501785888041-af3ef285b470", 2400, 1600, "Mirror lake", "Landscape", "Not a breath of wind for twenty minutes.", true],
+    ["1519741497674-611481863552", 2400, 1600, "The vows", "Weddings", "", true],
+    ["1477959858617-67f85cf4f1df", 2400, 1350, "City at dusk", "City", "", false],
+    ["1470071459604-3b5ec3a7fe05", 2400, 1600, "Morning mist", "Landscape", "", false],
+    ["1500648767791-00dcc994a43e", 1600, 2000, "Portrait study II", "Portrait", "", false],
+    ["1507525428034-b723cf961d3e", 2400, 1600, "Turquoise shore", "Travel", "", true],
+    ["1486325212027-8081e485255e", 1600, 2133, "Glass & steel", "Architecture", "", false],
+    ["1511285560929-80b456fea0bc", 2400, 1600, "Together", "Weddings", "", false],
+    ["1519681393784-d120267933ba", 2400, 1600, "Night sky", "Landscape", "A forty-minute exposure stack under a new moon.", true],
+    ["1441974231531-c6227db76b6e", 2400, 1600, "Forest light", "Travel", "", false],
+    ["1494790108377-be9c29b29330", 1600, 2000, "Portrait study III", "Portrait", "", false],
+    ["1449824913935-59a10b8d2000", 2400, 1600, "City from above", "City", "", false],
+    ["1464822759023-fed622ff2c3b", 2400, 1600, "Summit", "Landscape", "", false],
+    ["1469474968028-56623f02e42e", 2400, 1600, "Valley light", "Travel", "", false],
   ].map(([id, w, h, title, category, description, featured], i) => ({
-    id: "demo-" + id,
+    id: "demo-" + i,
     demo: true,
-    src: `demo/${id}.jpg`,
+    remote: U + id,
+    src: `demo/${LOCAL[i % LOCAL.length]}.jpg`,
     public_id: id,
     width: w,
     height: h,
@@ -84,6 +107,17 @@
     created_at: new Date(Date.now() - i * 864e5 * 9).toISOString(),
     exif: i % 3 === 0 ? { Make: "Sony", Model: "ILCE-7RM5", LensModel: "FE 24-70mm F2.8 GM II", FocalLength: 35, FNumber: 8, ExposureTime: 1 / 125, ISO: 100 } : null,
   }));
+
+  // Swap in the local fallback if a remote demo photo fails to load
+  document.addEventListener("error", (e) => {
+    const t = e.target;
+    if (t && t.tagName === "IMG" && t.dataset.fallback) {
+      const f = t.dataset.fallback;
+      delete t.dataset.fallback;
+      t.removeAttribute("srcset");
+      t.src = f;
+    }
+  }, true);
 
   /* ---------- Supabase client ---------- */
   let client = null;
@@ -133,5 +167,5 @@
     toast._t = setTimeout(() => (el.className = "toast " + kind), 3200);
   }
 
-  window.Lens = { CFG, configured, esc, src, srcset, placeholder, ratio, exifLine, DEMO, db, loadPublicPhotos, categoriesOf, toast };
+  window.Lens = { CFG, configured, esc, rich, fallbackAttr, src, srcset, placeholder, ratio, exifLine, DEMO, db, loadPublicPhotos, categoriesOf, toast };
 })();

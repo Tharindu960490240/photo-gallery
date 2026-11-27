@@ -5,9 +5,9 @@ signs in and uploads photos straight from his computer or phone.
 
 - **Photos** are stored on **Cloudinary**, which automatically creates fast, sharp versions for phones and big screens.
 - **Login and photo details** (title, category, order, etc.) are stored in **Supabase**.
-- The website itself is plain HTML/CSS/JS, so it can be hosted for free on Netlify, Vercel, Cloudflare Pages or GitHub Pages.
+- The website itself is plain HTML/CSS/JS, hosted for free on **Vercel** (settings included in `vercel.json`).
 
-Until steps 1–4 are done, the site runs in **demo mode** with sample illustrations, so you can show the design to the client first.
+Until the setup steps are done, the site runs in **demo mode** with free sample photos from Unsplash, so you can show the design to the client first.
 
 ---
 
@@ -15,11 +15,12 @@ Until steps 1–4 are done, the site runs in **demo mode** with sample illustrat
 
 ```
 index.html                 Public website
+vercel.json                Vercel hosting settings
 admin.html                 Studio (login + upload + manage)
 assets/js/config.js        ← ALL names, text, contact details and connection keys
 assets/css/                Styles
 assets/js/                 Scripts
-demo/                      Sample images (only used in demo mode — delete when live)
+demo/                      Backup sample images for demo mode (delete when live)
 supabase/schema.sql        Database setup (paste into Supabase)
 supabase/functions/cloudinary/index.ts   Secure upload helper (paste into Supabase)
 ```
@@ -72,15 +73,59 @@ cloudinary: { cloudName: "YOUR-CLOUD-NAME" },
 ```
 While you're there, change the name, about text, email, phone and Instagram details.
 
-### 6. Put it online
-Drag the whole folder onto https://app.netlify.com/drop (or use Vercel, Cloudflare Pages or GitHub Pages).
-Then delete the `demo/` folder if you like. It isn't used once the site is connected.
+### 6. Put it online with Vercel
+The folder already contains `vercel.json`, which gives clean links (`/admin` instead of `/admin.html`),
+caching for speed, and hides the Studio page from Google.
+
+**Option A: GitHub (recommended, because every change goes live automatically)**
+1. Create a free account at https://github.com and make a new **private** repository (e.g. `lens-photography`).
+2. Upload the *contents* of this folder (`index.html`, `admin.html`, `vercel.json`, `assets/`, ...) to it.
+   On the repo page use **Add file → Upload files** and drag them in, then **Commit changes**.
+3. Sign in at https://vercel.com with your GitHub account → **Add New… → Project** → pick the repository → **Import**.
+4. Leave every setting as it is (Framework Preset: **Other**, no build command, output directory blank) and press **Deploy**.
+5. About 30 seconds later you get a link like `lens-photography.vercel.app`.
+   From then on, editing a file on GitHub (e.g. `assets/js/config.js`) redeploys the site by itself.
+
+**Option B: from your computer (needs Node.js installed)**
+```bash
+cd path/to/lens          # the folder containing index.html
+npx vercel               # first time: log in, accept the defaults
+npx vercel --prod        # publish to the live address
+```
+
+**Use his own domain (e.g. lensphotography.com.au)**
+Vercel → the project → **Settings → Domains → Add**, type the domain, then copy the DNS records Vercel shows
+into the domain registrar's DNS settings (e.g. GoDaddy, Crazy Domains, VentraIP). HTTPS is set up automatically.
+
+**After it's live:** in Supabase → **Authentication → URL Configuration**, set **Site URL** to the Vercel address
+(or his domain). You can delete the `demo/` folder once the site is connected.
+
+---
+
+## Editing the website text
+
+Everything visitors read is in **`assets/js/config.js`**, in plain English with notes:
+- the name, location and the "Now booking" line
+- the intro statement and the three big numbers (**replace with real figures**, or remove)
+- **Services**: titles, descriptions, what's included and "From $…" prices
+- **How it works** steps, the **About** text and signature, **FAQ** questions and answers
+- **Kind words**: add *real* client reviews here and the testimonials section appears automatically
+- contact email, phone, Instagram and Facebook
+
+Wrap words in `*asterisks*` to show them in the elegant italic font.
+
+## Contact form
+
+The enquiry form works straight away: it opens the visitor's email app with the message filled in.
+To receive enquiries **directly by email** instead (recommended):
+1. Go to https://web3forms.com, enter the photographer's email address and get a free **Access Key**.
+2. Paste it into `config.js` → `contact.formAccessKey`.
 
 ---
 
 ## How the photographer uses it
 
-1. Go to **yoursite.com/admin.html** (there's also a small "Studio login" link in the footer) and sign in.
+1. Go to **yoursite.com/admin** (there's also a small "Studio login" link in the footer) and sign in.
 2. **Drag photos into the box** (or tap it on a phone to choose from the camera roll).
    Pick a category, then press **Upload**. Each photo shows its own progress bar.
 3. Under **Your photos**:

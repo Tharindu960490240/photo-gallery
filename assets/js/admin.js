@@ -1,6 +1,6 @@
 /* Studio: sign in, upload to Cloudinary, manage photo details in Supabase. */
 (function () {
-  const { CFG, configured, esc, src, ratio, exifLine, DEMO, db, categoriesOf, toast } = window.Lens;
+  const { CFG, configured, esc, src, fallbackAttr, ratio, exifLine, DEMO, db, categoriesOf, toast } = window.Lens;
   const $ = (s) => document.querySelector(s);
 
   const MAX_BYTES = 9.5 * 1024 * 1024; // Cloudinary free plan limit is 10 MB per image
@@ -26,7 +26,7 @@
 
   async function boot() {
     const bg = DEMO[0];
-    $("#loginBg").style.backgroundImage = `url("${bg.src}")`;
+    $("#loginBg").style.backgroundImage = `url("${src(bg, 1600)}"), url("${bg.src}")`;
     if (!configured) {
       $("#setupNote").hidden = false;
       $("#demoBtn").hidden = false;
@@ -384,7 +384,7 @@
     $("#lib").innerHTML = list.map((p) => `
       <li class="card${p.published ? "" : " hidden-photo"}" data-id="${esc(p.id)}" draggable="${canDrag}">
         <div class="thumb">
-          <img src="${esc(src(p, 480))}" alt="" loading="lazy" />
+          <img src="${esc(src(p, 480))}"${fallbackAttr(p)} alt="" loading="lazy" />
           <div class="badges">${p.featured ? '<span class="badge feat">★ Header</span>' : ""}${p.published ? "" : '<span class="badge">Hidden</span>'}</div>
         </div>
         <div class="card-body">
@@ -455,7 +455,9 @@
   const drawer = $("#drawer"), scrim = $("#scrim");
   function openDrawer(p) {
     editing = p;
-    $("#dImg").src = src(p, 1200);
+    const dImg = $("#dImg");
+    if (p.demo && p.remote) dImg.dataset.fallback = p.src; else delete dImg.dataset.fallback;
+    dImg.src = src(p, 1200);
     $("#dTitle").value = p.title || "";
     $("#dCat").value = p.category || "";
     $("#dDesc").value = p.description || "";
