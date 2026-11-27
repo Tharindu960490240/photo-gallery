@@ -1,24 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LENS — Photography</title>
+  <title>LENS | Photography</title>
   <meta name="description" content="Landscape, portrait and wedding photography." />
   <meta name="theme-color" content="#0a0a09" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="LENS — Photography" />
+  <meta property="og:title" content="LENS | Photography" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f2efe8'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%230a0a09' stroke-width='2.5'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://images.unsplash.com" />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/site.css" />
+  <script>
+    // Show the intro loader once per visit (skipped for reduced motion)
+    (function () {
+      var d = document.documentElement, seen = false;
+      try { seen = sessionStorage.getItem("lens-intro") === "1"; sessionStorage.setItem("lens-intro", "1"); } catch (e) {}
+      if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.remove("loading");
+      d.classList.add("js");
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to photos</a>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor" id="cursor" aria-hidden="true"><span>View</span></div>
+  <div class="preview" id="preview" aria-hidden="true"><img alt="" /></div>
+
+  <!-- ================= Intro loader ================= -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-name"><span data-cfg="brand.name">LENS</span></div>
+    <div class="loader-foot"><span data-cfg="brand.tagline"></span><span class="loader-count" id="loaderCount">0</span></div>
+    <div class="loader-bar"><i id="loaderBar"></i></div>
+  </div>
 
   <!-- ================= Header ================= -->
   <header class="nav" id="nav">
@@ -33,55 +50,73 @@
       <a href="#faq">FAQ</a>
       <a href="#contact" class="nav-cta-mobile">Contact</a>
     </nav>
-    <a class="btn btn-pill nav-cta" href="#contact">Enquire <span class="arrow">→</span></a>
+    <a class="btn btn-pill nav-cta magnetic" href="#contact">Enquire <span class="arrow">→</span></a>
     <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </header>
 
   <!-- ================= Hero ================= -->
   <section class="hero" id="top" aria-label="Featured photographs">
-    <div class="hero-slides" id="heroSlides"></div>
+    <div class="hero-media" id="heroMedia"><div class="hero-slides" id="heroSlides"></div></div>
     <div class="hero-shade"></div>
-    <div class="hero-inner">
+    <div class="hero-inner" id="heroInner">
       <p class="eyebrow hero-eyebrow"><span class="live"></span><span id="heroAvail"></span></p>
       <h1 class="hero-title" id="heroTitle"></h1>
       <div class="hero-row">
         <p class="hero-text" data-cfg="brand.heroText"></p>
         <div class="hero-cta">
-          <a class="btn btn-light" href="#work">View portfolio</a>
-          <a class="btn btn-glass" href="#contact">Book a session</a>
+          <a class="btn btn-light magnetic" href="#work">View portfolio</a>
+          <a class="btn btn-glass magnetic" href="#contact">Book a session</a>
         </div>
       </div>
     </div>
+    <a class="badge-spin" href="#contact" aria-label="Get in touch">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="circ" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
+        <text><textPath href="#circ" id="badgeText">Now booking · Get in touch · </textPath></text>
+      </svg>
+      <span class="badge-arrow">↘</span>
+    </a>
     <div class="hero-foot">
       <div class="hero-caption" id="heroCaption" aria-live="polite"></div>
       <div class="hero-progress" id="heroDots" role="tablist" aria-label="Featured photos"></div>
-      <a class="scroll-cue" href="#intro" aria-label="Scroll down"><span></span></a>
+      <span class="hero-scroll">Scroll <i></i></span>
     </div>
   </section>
 
-  <!-- ================= Marquee ================= -->
+  <!-- ================= Marquee (speeds up as you scroll) ================= -->
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
 
   <!-- ================= Intro ================= -->
   <section class="intro" id="intro">
     <p class="eyebrow" data-reveal>Hello</p>
-    <p class="statement" id="statement" data-reveal></p>
+    <p class="statement" id="statement"></p>
     <dl class="stats" id="stats"></dl>
   </section>
 
-  <!-- ================= Collections ================= -->
-  <section class="collections" id="collections" aria-labelledby="colH">
+  <!-- ================= Featured bento ================= -->
+  <section class="bento-sec" aria-labelledby="featH">
     <div class="sec-head">
       <div>
-        <p class="eyebrow" data-reveal>Collections</p>
-        <h2 class="h2" id="colH" data-reveal>Browse by <em>subject</em></h2>
+        <p class="eyebrow" data-reveal>Featured</p>
+        <h2 class="h2 split" id="featH" data-reveal>Recent <em>favourites</em></h2>
       </div>
-      <div class="rail-btns">
-        <button class="round" id="colPrev" aria-label="Scroll collections left">←</button>
-        <button class="round" id="colNext" aria-label="Scroll collections right">→</button>
-      </div>
+      <a class="link-arrow" href="#work" data-reveal>See the full portfolio →</a>
     </div>
-    <div class="rail" id="rail"></div>
+    <div class="bento" id="bento"></div>
+  </section>
+
+  <!-- ================= Collections: horizontal scroll ================= -->
+  <section class="hs" id="collections" aria-labelledby="colH">
+    <div class="hs-sticky">
+      <div class="hs-head">
+        <div>
+          <p class="eyebrow">Collections</p>
+          <h2 class="h2" id="colH">Browse by <em>subject</em></h2>
+        </div>
+        <div class="hs-progress" aria-hidden="true"><i id="hsBar"></i></div>
+      </div>
+      <div class="hs-track" id="rail"></div>
+    </div>
   </section>
 
   <!-- ================= Work ================= -->
@@ -89,7 +124,7 @@
     <div class="sec-head">
       <div>
         <p class="eyebrow" data-reveal>Portfolio</p>
-        <h2 class="h2" data-reveal>Selected <em>work</em></h2>
+        <h2 class="h2 split" data-reveal>Selected <em>work</em></h2>
         <p class="sub" id="workCount">&nbsp;</p>
       </div>
       <div class="filters" id="filters" role="tablist" aria-label="Filter by category"></div>
@@ -98,7 +133,7 @@
       <div class="tile sk" style="--ar:1.5"></div><div class="tile sk" style="--ar:.8"></div><div class="tile sk" style="--ar:1.5"></div>
       <div class="tile sk" style="--ar:1"></div><div class="tile sk" style="--ar:1.8"></div><div class="tile sk" style="--ar:.8"></div>
     </div>
-    <div class="more-wrap"><button class="btn btn-outline" id="moreBtn" hidden>Show more photos</button></div>
+    <div class="more-wrap"><button class="btn btn-outline magnetic" id="moreBtn" hidden>Show more photos</button></div>
     <p class="demo-note" id="demoNote" hidden>Sample photos from Unsplash, shown until the photographer's own work is uploaded.</p>
   </main>
 
@@ -107,30 +142,28 @@
     <div class="sec-head">
       <div>
         <p class="eyebrow" data-reveal>Services</p>
-        <h2 class="h2" id="svcH" data-reveal>What I can <em>make for you</em></h2>
+        <h2 class="h2 split" id="svcH" data-reveal>What I can <em>make for you</em></h2>
       </div>
-      <a class="link-arrow" href="#contact" data-reveal>Ask about availability →</a>
+      <p class="sub sec-note" data-reveal>Every booking is tailored. Prices are a starting point, so ask for a quote.</p>
     </div>
-    <div class="svc-list" id="svcList"></div>
+    <div class="svc-rows" id="svcList"></div>
   </section>
 
   <!-- ================= Process ================= -->
   <section class="process" aria-labelledby="procH">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow" data-reveal>How it works</p>
-        <h2 class="h2" id="procH" data-reveal>Simple from <em>first hello</em> to final gallery</h2>
-      </div>
+    <div class="proc-side">
+      <p class="eyebrow" data-reveal>How it works</p>
+      <h2 class="h2 split" id="procH" data-reveal>Simple from <em>first hello</em> to final gallery</h2>
     </div>
     <ol class="steps" id="steps"></ol>
   </section>
 
   <!-- ================= About ================= -->
   <section id="about" class="about">
-    <figure class="about-photo" id="aboutPhoto" data-reveal></figure>
+    <figure class="about-photo reveal-img" id="aboutPhoto" data-reveal></figure>
     <div class="about-body">
       <p class="eyebrow" data-reveal>About</p>
-      <h2 class="h2" id="aboutH" data-reveal></h2>
+      <h2 class="h2 split" id="aboutH" data-reveal></h2>
       <div class="about-text" id="aboutText" data-reveal></div>
       <p class="signature" id="signature" data-reveal></p>
       <dl class="facts" data-reveal>
@@ -153,7 +186,7 @@
   <section class="faq" id="faq" aria-labelledby="faqH">
     <div class="faq-side">
       <p class="eyebrow" data-reveal>Questions</p>
-      <h2 class="h2" id="faqH" data-reveal>Good to <em>know</em></h2>
+      <h2 class="h2 split" id="faqH" data-reveal>Good to <em>know</em></h2>
       <p class="sub" data-reveal>Can't see your question? <a href="#contact">Just ask.</a></p>
     </div>
     <div class="faq-list" id="faqList"></div>
@@ -163,7 +196,7 @@
   <section id="contact" class="contact">
     <div class="contact-info">
       <p class="eyebrow" data-reveal>Contact</p>
-      <h2 class="contact-title" id="contactH" data-reveal></h2>
+      <h2 class="contact-title split" id="contactH" data-reveal></h2>
       <ul class="contact-lines" id="contactLines" data-reveal></ul>
     </div>
     <form class="form" id="form" novalidate data-reveal>
@@ -175,11 +208,11 @@
         <label class="fld"><span>I'm interested in</span><select name="type" id="shootType"></select></label>
         <label class="fld"><span>Date <em>(if known)</em></span><input name="date" type="date" /></label>
       </div>
-      <label class="fld"><span>Tell me a little about it</span><textarea name="message" rows="5" required></textarea></label>
+      <label class="fld"><span>Tell me a little about it</span><textarea name="message" rows="5" required data-lenis-prevent></textarea></label>
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="form-foot">
         <p class="form-msg" id="formMsg" role="status"></p>
-        <button class="btn btn-light" type="submit" id="sendBtn">Send enquiry <span class="arrow">→</span></button>
+        <button class="btn btn-light magnetic" type="submit" id="sendBtn">Send enquiry <span class="arrow">→</span></button>
       </div>
     </form>
   </section>
@@ -195,12 +228,18 @@
     <div class="foot-mark" aria-hidden="true" data-cfg="brand.name"></div>
     <div class="foot-bottom">
       <span>© <span id="year"></span> <span data-cfg="brand.name"></span> <span data-cfg="brand.tagline"></span>. All images are protected by copyright.</span>
-      <span class="foot-links"><span id="footSocial"></span><a href="admin.html">Studio login</a><a href="#top">Back to top ↑</a></span>
+      <span class="foot-links"><span id="footSocial"></span><a href="admin.html">Studio login</a></span>
     </div>
   </footer>
 
+  <!-- Back to top with scroll progress ring -->
+  <a class="to-top" id="toTop" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" class="ring-bg" /><circle cx="26" cy="26" r="24" class="ring" id="ring" /></svg>
+    <span>↑</span>
+  </a>
+
   <!-- ================= Lightbox ================= -->
-  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden data-lenis-prevent>
     <div class="lb-top">
       <span class="lb-count" id="lbCount"></span>
       <button class="icon-btn" id="lbClose" aria-label="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -215,6 +254,7 @@
   </div>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/common.js"></script>
   <script src="assets/js/gallery.js"></script>
